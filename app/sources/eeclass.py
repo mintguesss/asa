@@ -155,28 +155,31 @@ BULLETIN_DAYS = int(os.getenv("EECLASS_BULLETIN_DAYS", "14"))
 
 
 def bulletins(client: httpx.Client, cid: str, cname: str) -> list[dict]:
-    """只收最近 EECLASS_BULLETIN_DAYS 天（預設 14 天）的公告。"""
-    page = client.get(f"{base()}/course/bulletin/{cid}").text
-    _dump(f"bulletin_{cid}", page)
-    rows, since = _rows(page), datetime.now() - timedelta(days=BULLETIN_DAYS)
-    col = _col(rows, "公告日期", "Date")
-    i_date = col.get("公告日期", col.get("Date"))
-    out = []
-    for row in rows:
-        m = re.search(r"<a[^>]+(?:href|data-url)=['\"]([^'\"]*bulletin[^'\"]*?(\d+)[^'\"]*)['\"][^>]*>(.*?)</a>", row, re.S)
-        if not m or not text_of(m.group(3)):
-            continue
-        cells = _cells(row)
-        posted = when(text_of(cells[i_date])) if i_date is not None and i_date < len(cells) else None
-        if posted and posted < since:
-            continue
-        out.append({
-            "ext_id": f"eeclass-bu-{m.group(2)}", "kind": "announcement", "course": cname,
-            "title": text_of(m.group(3)), "due": None,
-            "link": f"{base()}/course/bulletin/{cid}", "source": "eeclass",   # 公告本身的網址帶一次性的驗證碼，改連到課程公告頁
-        })
-    return out
-
+    """只收最近 EECLASS_BULLETIN_DAYS 天（預設 14 天）的公告。
+    公告頁有兩個篩選（condition=0 / 1），有些課的公告只出現在其中一個，所以兩個都看。"""
+    since = datetime.now() - timedelta(days=BULLETIN_DAYS)
+    out: dict[str, dict] = {}
+    for cond in ("0", "1"):
+        page = client.get(f"{base()}/course/bulletin/{cid}", params={"condition": cond}).text
+        _dump(f"bulletin_{cid}_{cond}", page)
+        rows = _rows(page)
+        col = _col(rows, "公告日期", "Date")
+        i_date = col.get("公告日期", col.get("Date"))
+        for row in rows:
+            m = re.search(r"<a[^>]+(?:href|data-url)=['\"]([^'\"]*bulletin[^'\"]*?(\d+)[^'\"]*)['\"][^>]*>(.*?)</a>", row, re.S)
+            if not m or not text_of(m.group(3)):
+                continue
+            cells = _cells(row)
+            posted = when(text_of(cells[i_date])) if i_date is not None and i_date < len(cells) else None
+            if posted and posted < since:
+                continue
+            key = f"eeclass-bu-{m.group(2)}"
+            out[key] = {
+                "ext_id": key, "kind": "announcement", "course": cname,
+                "title": text_of(m.group(3)), "due": None,
+                "link": f"{base()}/course/bulletin/{cid}", "source": "eeclass",   # 公告本身的網址帶一次性的驗證碼，改連到課程公告頁
+            }
+    return list(out.values())
 
 _debug = False
 
