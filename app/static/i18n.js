@@ -108,7 +108,7 @@ const EN = {
   '其他成員也看得到': 'Other members can see it too', '一起': 'Shared', '第一個鬧鐘': 'First alarm', '有事': 'Busy',
   '其他成員的設定要由本人或第一位成員來改。': 'Other members\u2019 settings can only be changed by them or by the first member.',
   '名字': 'Name', '起床方式': 'Wake-up', '手機 App 鬧鐘': 'Phone app alarm', '用推播叫': 'Push notification', '不需要': 'Off',
-  '行程提醒': 'Event reminder', '分鐘前在手機跳通知（0 = 不提醒）': 'min before, notify on phone (0 = off)',
+  '行程提醒': 'Event reminder', '分鐘前提醒（0 = 不提醒）': 'min before (0 = off)',
   '我的行程': 'My schedule', '其他人看得到': 'Visible to others', '只顯示有事': 'Busy only', '不顯示': 'Hidden',
   '這個人的通知管道': 'Notification channels for this person', '已儲存': 'Saved', '儲存': 'Save',
   '留空的欄位不會變動；沒填的管道會用 .env 裡的設定。': 'Empty fields are left unchanged; channels you don\u2019t fill in fall back to .env.',

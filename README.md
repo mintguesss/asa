@@ -92,6 +92,8 @@ The web version is Asa in a browser (optionally installed as a PWA). The big dif
 | Rings with the PC off / no internet | ✅ alarms are stored on the phone | ❌ | ❌ |
 | Maths question, wake check, harder later | ✅ | ❌ | ❌ |
 | Own ringtone, alarm volume, alarm photo | ✅ | ❌ | ❌ |
+| Event reminders (N minutes before) | ✅ notification from the app, even with the PC off | ⚠️ push; the PC must be on | ⚠️ push; the PC must be on |
+| Turn off today's remaining alarms offline | ✅ | ❌ | ❌ |
 | Woken by your partner | ✅ rings at full volume | ⚠️ urgent push | ⚠️ urgent push |
 | Morning brief read aloud after waking | ✅ | ⚠️ tap *Morning brief* | ⚠️ tap *Morning brief* |
 | Voice input (🎤) | ✅ system speech recognition | ✅ Chrome | ⚠️ depends on Safari; use the keyboard mic |
