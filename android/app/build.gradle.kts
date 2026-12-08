@@ -11,8 +11,8 @@ android {
         applicationId = "tw.asa.alarm"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "2.5"
+        versionCode = 17
+        versionName = "2.6"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

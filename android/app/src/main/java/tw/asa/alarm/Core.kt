@@ -210,6 +210,7 @@ object Scheduler {
             for (old in Store.alarms(c)) if (old.key !in keys) cancel(c, old)
             Store.setAlarms(c, fresh)
             scheduleAll(c)
+            if (js.has("remind_minutes")) Remind.save(c, js.optJSONArray("events"), js.optInt("remind_minutes"))
             Store.setLastOk(c, true)
             tr("已同步 $stamp，接下來有 ${upcoming(c).size} 個鬧鐘", "Synced $stamp, ${upcoming(c).size} alarms ahead")
         } catch (e: Exception) {

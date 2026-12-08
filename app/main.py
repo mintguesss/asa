@@ -3,6 +3,7 @@ import base64
 import binascii
 import contextvars
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -706,7 +707,23 @@ def phone_alarms():
     db.kv_set("phone_last_sync", now.isoformat(timespec="minutes"))
     db.kv_set("phone_keys", ",".join(f"{a['date']}T{a['time']}" for a in out))
     return {"server_time": now.isoformat(timespec="seconds"), "awake": bool(wake.awake_at(today())),
-            "alarms": [{"date": a["date"], "time": a["time"], "label": tr("起床") if a["label"] in ("", "起床") else a["label"]} for a in out]}
+            "alarms": [{"date": a["date"], "time": a["time"], "label": tr("起床") if a["label"] in ("", "起床") else a["label"]} for a in out],
+            "remind_minutes": profiles.current()["remind_minutes"], "events": phone_events(now)}
+
+
+def phone_events(now: datetime) -> list[dict]:
+    """手機要提醒的行程：今天還沒開始的 + 之後幾天的（跟鬧鐘同樣天數）；整天的行程不提醒。"""
+    out = []
+    for n in range(0, max(1, int(os.getenv("PHONE_DAYS_AHEAD", "7"))) + 1):
+        d = (date.today() + timedelta(days=n)).isoformat()
+        for e in core.events_on(d):
+            t = e.get("time") or ""
+            if not re.fullmatch(r"\d\d:\d\d", t) or (t == "00:00" and not e.get("end_time")) or e["title"].startswith("⏰"):
+                continue
+            if n == 0 and t <= now.strftime("%H:%M"):
+                continue
+            out.append({"date": d, "time": t, "title": e["title"], "location": e.get("location") or ""})
+    return out
 
 
 @app.get("/api/alarms/phone")

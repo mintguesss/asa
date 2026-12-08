@@ -16,6 +16,10 @@ class AlarmReceiver : BroadcastReceiver() {
             app.startForegroundService(service)
             return
         }
+        if (intent.action == Remind.ACTION) {
+            Remind.show(app, intent)
+            return
+        }
         if (intent.action == Scheduler.ACTION_NUDGE) {
             val pending = goAsync()
             thread {
@@ -38,6 +42,7 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         // 開機、改時間、App 更新、定時同步：先用本機存的清單重排，再試著向電腦更新
         Scheduler.scheduleAll(app)
+        Remind.scheduleAll(app)
         val pending = goAsync()
         thread {
             try {
